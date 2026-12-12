@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S.</title>
+<style>
+*{box-sizing:border-box}
+body{
+  background:#020914;
+  color:#00dfff;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:25px;
+}
+h1{
+  font-size:42px;
+  letter-spacing:7px;
+  text-shadow:0 0 20px #00dfff;
+}
+p{color:#8cecff}
+.core{
+  width:190px;height:190px;
+  border:3px solid #00dfff;
+  border-radius:50%;
+  margin:55px auto;
+  box-shadow:0 0 30px #00dfff,inset 0 0 30px #00dfff;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  50%{box-shadow:0 0 60px #00dfff,inset 0 0 50px #00dfff}
+}
+button{
+  background:transparent;
+  color:#00dfff;
+  border:2px solid #00dfff;
+  border-radius:25px;
+  padding:15px 25px;
+  margin:8px;
+  font-size:16px;
+}
+#status{margin:25px}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S.</h1>
+<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+<div class="core"></div>
+<p id="status">SYSTEM ONLINE</p>
+<button onclick="activate()">ACTIVATE</button>
+<button onclick="listen()">SPEAK</button>
+<script>
+function say(text){
+ const voice=new SpeechSynthesisUtterance(text);
+ voice.lang="cs-CZ";
+ speechSynthesis.speak(voice);
+}
+function activate(){
+ document.getElementById("status").innerText="J.A.R.V.I.S. ACTIVE";
+ say("Dobrý den. Jsem Jarvis. Jak vám mohu pomoci?");
+}
+function listen(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){say("Hlasové rozpoznávání není podporováno.");return;}
+ const recognition=new Speech();
+ recognition.lang="cs-CZ";
+ recognition.onresult=e=>{
+  const text=e.results[0][0].transcript;
+  document.getElementById("status").innerText=text;
+  say("Řekl jste: "+text);
+ };
+ recognition.start();
+}
+</script>
+</body>
+</html>
