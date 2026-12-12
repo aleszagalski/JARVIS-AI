@@ -4,73 +4,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020914">
 <title>J.A.R.V.I.S.</title>
 <style>
 *{box-sizing:border-box}
 body{
-  background:#020914;
-  color:#00dfff;
-  font-family:Arial,sans-serif;
-  text-align:center;
-  padding:25px;
+ margin:0;min-height:100vh;padding:25px 18px;
+ background:radial-gradient(circle,#09243a,#020914 70%);
+ color:#00dfff;font-family:Arial,sans-serif;
+ text-align:center;
 }
 h1{
-  font-size:42px;
-  letter-spacing:7px;
-  text-shadow:0 0 20px #00dfff;
+ font-size:38px;letter-spacing:7px;
+ text-shadow:0 0 20px #00dfff;
+ margin-top:35px;
 }
-p{color:#8cecff}
+.subtitle{letter-spacing:3px;color:#8cecff;font-size:11px}
 .core{
-  width:190px;height:190px;
-  border:3px solid #00dfff;
-  border-radius:50%;
-  margin:55px auto;
-  box-shadow:0 0 30px #00dfff,inset 0 0 30px #00dfff;
-  animation:pulse 2s infinite;
+ width:190px;height:190px;border-radius:50%;
+ border:3px solid #00dfff;margin:35px auto;
+ box-shadow:0 0 30px #00dfff,inset 0 0 30px #00dfff;
+ animation:pulse 2s infinite;
+ display:grid;place-items:center;
 }
+.core span{font-size:48px;text-shadow:0 0 20px #00dfff}
 @keyframes pulse{
-  50%{box-shadow:0 0 60px #00dfff,inset 0 0 50px #00dfff}
+ 50%{box-shadow:0 0 65px #00dfff,inset 0 0 45px #00dfff}
 }
+.panel{
+ border:1px solid #087c9c;background:#061727;
+ padding:17px;border-radius:14px;margin:15px auto;
+ max-width:430px;box-shadow:0 0 15px #003d55;
+}
+#clock{font-size:27px}
+#date{font-size:13px;color:#8cecff;margin-top:8px}
+#status{min-height:25px;margin:20px}
 button{
-  background:transparent;
-  color:#00dfff;
-  border:2px solid #00dfff;
-  border-radius:25px;
-  padding:15px 25px;
-  margin:8px;
-  font-size:16px;
+ background:#05273a;color:#00dfff;border:1px solid #00dfff;
+ padding:14px 20px;border-radius:25px;margin:5px;
+ font-size:14px;
 }
-#status{margin:25px}
+input{
+ width:90%;padding:14px;background:#020914;
+ border:1px solid #00dfff;color:white;border-radius:10px;
+}
 </style>
 </head>
 <body>
 <h1>J.A.R.V.I.S.</h1>
-<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
-<div class="core"></div>
-<p id="status">SYSTEM ONLINE</p>
-<button onclick="activate()">ACTIVATE</button>
-<button onclick="listen()">SPEAK</button>
+<div class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+
+<div class="core"><span>J</span></div>
+
+<div class="panel">
+ SYSTEM STATUS: <strong>ONLINE</strong>
+ <div id="clock">--:--:--</div>
+ <div id="date"></div>
+</div>
+
+<div id="status">Čekám na pokyn, pane.</div>
+
+<button onclick="activate()">ZAPNOUT JARVISE</button>
+<button onclick="listen()">HLASOVÉ OVLÁDÁNÍ</button>
+
+<div class="panel">
+ <input id="question" placeholder="Napište příkaz...">
+ <button onclick="ask()">ODESLAT</button>
+</div>
+
 <script>
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+ now.toLocaleTimeString("cs-CZ");
+ document.getElementById("date").textContent=
+ now.toLocaleDateString("cs-CZ",{day:"numeric",month:"long",year:"numeric"});
+}
+setInterval(updateClock,1000);
+updateClock();
+
 function say(text){
  const voice=new SpeechSynthesisUtterance(text);
  voice.lang="cs-CZ";
+ speechSynthesis.cancel();
  speechSynthesis.speak(voice);
 }
 function activate(){
- document.getElementById("status").innerText="J.A.R.V.I.S. ACTIVE";
- say("Dobrý den. Jsem Jarvis. Jak vám mohu pomoci?");
+ document.getElementById("status").textContent="J.A.R.V.I.S. AKTIVNÍ";
+ say("Dobrý den, pane. Jsem Jarvis. Jsem připraven.");
+}
+function ask(){
+ const q=document.getElementById("question").value.trim();
+ if(!q)return;
+ document.getElementById("status").textContent="Příkaz: "+q;
+ say("Rozumím. Řekl jste: "+q);
 }
 function listen(){
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){say("Hlasové rozpoznávání není podporováno.");return;}
- const recognition=new Speech();
- recognition.lang="cs-CZ";
- recognition.onresult=e=>{
-  const text=e.results[0][0].transcript;
-  document.getElementById("status").innerText=text;
-  say("Řekl jste: "+text);
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  say("Hlasové rozpoznávání není v tomto prohlížeči podporováno.");
+  return;
+ }
+ const r=new SR();
+ r.lang="cs-CZ";
+ r.onresult=e=>{
+  document.getElementById("question").value=e.results[0][0].transcript;
+  ask();
  };
- recognition.start();
+ r.onerror=()=>say("Hlasový vstup se nepodařilo spustit.");
+ r.start();
 }
 </script>
 </body>
